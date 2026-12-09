@@ -366,7 +366,7 @@ void Fun4All_TrackAnalysis_CPM(
   se->registerOutputManager(out);
   */
 
-  Enable::QA = true;
+  Enable::QA = false;
 
   if (Enable::QA)
   {

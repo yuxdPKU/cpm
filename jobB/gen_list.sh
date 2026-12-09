@@ -1,23 +1,32 @@
-runs=( 79516 )
-types=(
-	'CPM_data_reco_FITacts_USEMMStrue'
-	'CPM_data_reco_FITacts_USEMMSfalse'
-)
-#runs=( 29 )
+#runs=( 79510 79512 79514 79516 )
 #types=(
-#	'CPM_sim_reco_FITacts_DISTORTIONINPUTtrue_TRUTHSEEDINGtrue'
-#	'CPM_sim_reco_FITacts_DISTORTIONINPUTtrue_TRUTHSEEDINGfalse'
-#	'CPM_sim_reco_FITacts_DISTORTIONINPUTfalse_TRUTHSEEDINGtrue'
-#	'CPM_sim_reco_FITacts_DISTORTIONINPUTfalse_TRUTHSEEDINGfalse'
-#	'CPM_sim_reco_FITgenfit_DISTORTIONINPUTtrue_TRUTHSEEDINGtrue'
-#	'CPM_sim_reco_FITgenfit_DISTORTIONINPUTtrue_TRUTHSEEDINGfalse'
-#	'CPM_sim_reco_FITgenfit_DISTORTIONINPUTfalse_TRUTHSEEDINGtrue'
-#	'CPM_sim_reco_FITgenfit_DISTORTIONINPUTfalse_TRUTHSEEDINGfalse'
-#	'CPM_sim_reco_FITtruth_DISTORTIONINPUTtrue_TRUTHSEEDINGtrue'
-#	'CPM_sim_reco_FITtruth_DISTORTIONINPUTtrue_TRUTHSEEDINGfalse'
-#	'CPM_sim_reco_FITtruth_DISTORTIONINPUTfalse_TRUTHSEEDINGtrue'
-#	'CPM_sim_reco_FITtruth_DISTORTIONINPUTfalse_TRUTHSEEDINGfalse'
+#	'CPM_Data_Reco_allcorr_USEMMSfalse'
+#	'CPM_Data_Reco_allcorr_USEMMStrue'
+#	'CPM_Data_Reco_nocorr_USEMMSfalse'
+#	'CPM_Data_Reco_nocorr_USEMMStrue'
+#	'CPM_Data_Reco_static_USEMMSfalse'
+#	'CPM_Data_Reco_static_USEMMStrue'
 #)
+#
+#runs=( 79516 )
+#types=(
+#	'CPM_data_reco_FITacts_USEMMStrue'
+#	'CPM_data_reco_FITacts_USEMMSfalse'
+#)
+runs=( 29 )
+types=(
+#	'CPM_Sim_Reco_TruthSeedingFitting_DISTORTIONINPUTtrue'
+#	'CPM_Sim_Reco_TruthSeedingFitting_DISTORTIONINPUTfalse'
+#	'CPM_Sim_Reco_CA_Acts_DISTORTIONINPUTtrue'
+#	'CPM_Sim_Reco_CA_Acts_DISTORTIONINPUTfalse'
+#	'CPM_Sim_Reco_CA_Acts_legacyExtra_DISTORTIONINPUTtrue'
+#	'CPM_Sim_Reco_CA_Acts_legacyExtra_DISTORTIONINPUTfalse'
+#	'CPM_Sim_Reco_CA_Acts_SiTpot_DISTORTIONINPUTtrue'
+#	'CPM_Sim_Reco_CA_Acts_SiTpot_DISTORTIONINPUTfalse'
+#	'CPM_Sim_Reco_CA_Acts_legacyExtra_SiTpot_DISTORTIONINPUTtrue'
+#	'CPM_Sim_Reco_CA_Acts_legacyExtra_SiTpot_DISTORTIONINPUTfalse'
+       'CPM_Sim_Reco_CA_Acts_SiTpot_DISTORTIONINPUTtrue_ApplyCorr'
+)
 echo nruns ${#runs[@]}
 echo ntypes ${#types[@]}
 for ((k=0; k<${#runs[@]}; k++))
@@ -27,7 +36,7 @@ do
     echo run ${runs[$k]} ${types[$j]}
     find /sphenix/u/xyu3/workarea/cpm/root/Reconstructed/${runs[$k]} \
       -maxdepth 1 \
-      -name "${types[$j]}_${runs[$k]}-[0-9]*.root_CPMVoxelContainer.root" \
+      -name "${types[$j]}_${runs[$k]}-[0-9]*_CPMVoxelContainer.root" \
       -print | sort -V > ./list/list_run${runs[$k]}_${types[$j]}.txt
   done
 done

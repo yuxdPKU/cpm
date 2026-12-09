@@ -10,7 +10,7 @@ PeriodicHold   = (NumJobStarts>=1 && JobStatus == 1)
 # Jobs by default get 1.4Gb of RAM allocated, ask for more if needed
 # but if a job needs more than 2Gb it will not be able to run on the
 # older nodes
-request_memory = 2000MB
+request_memory = 4000MB
 
 # If you need multiple cores you can ask for them, but the scheduling
 # may take longer the "larger" a job you ask for
@@ -41,23 +41,27 @@ Rank=CPU_Speed
 Initialdir     = /sphenix/u/xyu3/workarea/cpm
 
 # The executable we want to run.
-Executable     = $(Initialdir)/macro/run_sim_reco.sh
+#Executable     = $(Initialdir)/macro/run_sim_reco.sh
+Executable     = $(Initialdir)/simulation_new/run_reco.sh
 
 RunNumber      = 29
 Nevent         = 1000
-NJob           = 2000
+NJob           = 1000
 
 Segment        = $(Process)
 DstFileName    = G4Hits_pythia8_Detroit-$INT(RunNumber,%010d)-$INT(Segment,%06d).root
 OutDir         = $(Initialdir)/root/
-#DoTruthSeeding = true
 DoTruthSeeding = false
 DoTruthFitting = false
-#FitMode        = acts
-FitMode        = genfit
-#StaticDistortionInput = false
+ExtrapolationMode = bidirectional
+#ExtrapolationMode = legacy
 StaticDistortionInput = true
-OutPrefix      = CPM_sim_reco_FIT$(FitMode)_DISTORTIONINPUT$(StaticDistortionInput)_TRUTHSEEDING$(DoTruthSeeding)
+#OutPrefix      = CPM_Sim_Reco_TruthSeedingFitting_DISTORTIONINPUT$(StaticDistortionInput)
+#OutPrefix      = CPM_Sim_Reco_CA_Acts_DISTORTIONINPUT$(StaticDistortionInput)
+#OutPrefix      = CPM_Sim_Reco_CA_Acts_legacyExtra_DISTORTIONINPUT$(StaticDistortionInput)
+#OutPrefix      = CPM_Sim_Reco_CA_Acts_SiTpot_DISTORTIONINPUT$(StaticDistortionInput)
+#OutPrefix      = CPM_Sim_Reco_CA_Acts_legacyExtra_SiTpot_DISTORTIONINPUT$(StaticDistortionInput)
+OutPrefix      = CPM_Sim_Reco_CA_Acts_SiTpot_DISTORTIONINPUT$(StaticDistortionInput)_ApplyCorr
 WriteMiniDst   = false
 WritePrunedSeedsToMiniDst = false
 Index          = 0
@@ -65,7 +69,7 @@ StepSize       = 0
 
 # The argument to pass to the executable.
 #tracking firt then calo, only one tracking file
-Arguments      = "$(Nevent) $(DstFileName) $(OutDir) $(OutPrefix) $(DoTruthSeeding) $(DoTruthFitting) $(FitMode) $(StaticDistortionInput) $(WriteMiniDst) $(WritePrunedSeedsToMiniDst) $(Index) $(StepSize)"
+Arguments      = "$(Nevent) $(DstFileName) $(OutDir) $(OutPrefix) $(DoTruthSeeding) $(DoTruthFitting) $(ExtrapolationMode) $(StaticDistortionInput) $(WriteMiniDst) $(WritePrunedSeedsToMiniDst) $(Index) $(StepSize)"
 
 # The job's stdout is sent to this file.
 Output         = $(Initialdir)/log/job-$(OutPrefix)-$(RunNumber).$(Segment).$(Index).$(Cluster).$(Process).out
@@ -74,7 +78,6 @@ Output         = $(Initialdir)/log/job-$(OutPrefix)-$(RunNumber).$(Segment).$(In
 Error          = $(Initialdir)/log/job-$(OutPrefix)-$(RunNumber).$(Segment).$(Index).$(Cluster).$(Process).err
 
 # The condor log file for this job, useful when debugging.
-#Log            = $(Initialdir)/log/job-$(OutPrefix)-$(RunNumber).$(Segment).$(Index).$(Cluster).$(Process).log
 Log            = /tmp/job-$(OutPrefix)-$(RunNumber).$(Segment).$(Index).$(Cluster).$(Process).log
 
 #should_transfer_files   = YES

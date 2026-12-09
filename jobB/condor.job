@@ -10,7 +10,9 @@ PeriodicHold   = (NumJobStarts>=1 && JobStatus == 1)
 # Jobs by default get 1.4Gb of RAM allocated, ask for more if needed
 # but if a job needs more than 2Gb it will not be able to run on the
 # older nodes
-request_memory = 8000MB
+request_memory = 30000MB
+retry_request_memory_increase  = RequestMemory + 1000
+retry_request_memory_max       = 40000MB
 
 # If you need multiple cores you can ask for them, but the scheduling
 # may take longer the "larger" a job you ask for
@@ -53,7 +55,6 @@ Output         = $(Initialdir)/log/job-$(Cluster).$(Process).out
 Error          = $(Initialdir)/log/job-$(Cluster).$(Process).err
 
 # The condor log file for this job, useful when debugging.
-#Log            = $(Initialdir)/log/job-$(Cluster).$(Process).log
 Log            = /tmp/job-$(Cluster).$(Process).log
 
 #should_transfer_files   = YES

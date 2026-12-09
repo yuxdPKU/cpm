@@ -39,12 +39,12 @@ struct oneDHist {
 
 std::pair<double,double> SetCommonYRange(const std::vector<TH1*>& histograms);
 std::pair<double,double> SetCommonZRange(const std::vector<TH2*>& histograms);
-void draw1Dmap_atZ(TString filename, TString tag, double selectZ, float selectPhi, oneDHist& hists1D, int color=1, bool convert_RP_2_P=false, int style=1, bool read_N=true);
-void draw1Dmap_atR(TString filename, TString tag, double selectR, float selectPhi, oneDHist& hists1D, int color=1, bool convert_RP_2_P=false, int style=1, bool read_N=true);
-void draw1Dmap_atRZ(TString filename, TString tag, double selectR, double selectZ, oneDHist& hists1D, int color=1, bool convert_RP_2_P=false, int style=1, bool read_N=true);
-void draw2Dmap_atP(TString filename, TString tag, double selectPhi, twoDHist& hists2D, bool convert_RP_2_P=false, bool read_N=true);
-void draw2Dmap_atZ(TString filename, TString tag, double selectZ, twoDHist& hists2D, bool convert_RP_2_P=false, bool read_N=true);
-void draw2Dmap_atR(TString filename, TString tag, double selectR, twoDHist& hists2D, bool convert_RP_2_P=false, bool read_N=true);
+void draw1Dmap_atZ(TString filename, TString tag, double selectZ, float selectPhi, oneDHist& hists1D, int color=1, bool convert_RP_2_P=false, int style=1, bool read_N=true, TString radialComponent="");
+void draw1Dmap_atR(TString filename, TString tag, double selectR, float selectPhi, oneDHist& hists1D, int color=1, bool convert_RP_2_P=false, int style=1, bool read_N=true, TString radialComponent="");
+void draw1Dmap_atRZ(TString filename, TString tag, double selectR, double selectZ, oneDHist& hists1D, int color=1, bool convert_RP_2_P=false, int style=1, bool read_N=true, TString radialComponent="");
+void draw2Dmap_atP(TString filename, TString tag, double selectPhi, twoDHist& hists2D, bool convert_RP_2_P=false, bool read_N=true, TString radialComponent="");
+void draw2Dmap_atZ(TString filename, TString tag, double selectZ, twoDHist& hists2D, bool convert_RP_2_P=false, bool read_N=true, TString radialComponent="");
+void draw2Dmap_atR(TString filename, TString tag, double selectR, twoDHist& hists2D, bool convert_RP_2_P=false, bool read_N=true, TString radialComponent="");
 void draw1Dmap_2D(TString filename, TString tag, double selectR, float selectPhi, oneDHist& hists1D, int color=1, bool convert_RP_2_P=false, int style=1, bool read_N=true);
 void plot1D_Zbin(TH3* h3, TH1* h1, float z, float selectPhi, bool convert_RP_2_P=false);
 void plot1D_Rbin(TH3* h3, TH1* h1, float r, float selectPhi, bool convert_RP_2_P=false);
@@ -324,12 +324,23 @@ void plot1D_line(TH2* h2, TLine*& line, float y, bool is_north_or_south)
   }
 }
 
+// Legacy maps keep hIntDistortionR; fit maps offer independent RP/ZR estimates.
+TH3* ReadRadialMap(TFile* file, const char* side, const TString& component)
+{
+  TString name = "hIntDistortionR";
+  if (!component.IsNull()) name += "_" + component;
+  auto* map = dynamic_cast<TH3*>(file->Get(name + "_" + side));
+  if (!map && component.IsNull())
+    map = dynamic_cast<TH3*>(file->Get(TString("hIntDistortionR_RP_") + side));
+  return map;
+}
+
 void draw1Dmap_atZ(
   TString filename, TString tag,
   double selectZ, float selectPhi,
   oneDHist& hists1D, int color,
   bool convert_RP_2_P, int style,
-  bool read_N)
+  bool read_N, TString radialComponent)
 {
   TFile* file_3D_map = new TFile(filename,"");
   if (!file_3D_map || file_3D_map->IsZombie()) {
@@ -339,11 +350,11 @@ void draw1Dmap_atZ(
 
   threeDHist hists3D;
   if (read_N) hists3D.h_N_prz_pos = (TH3*) file_3D_map->Get("hentries_posz");
-  hists3D.h_R_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionR_posz");
+  hists3D.h_R_prz_pos = ReadRadialMap(file_3D_map, "posz", radialComponent);
   hists3D.h_P_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionP_posz");
   hists3D.h_Z_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionZ_posz");
   if (read_N) hists3D.h_N_prz_neg = (TH3*) file_3D_map->Get("hentries_negz");
-  hists3D.h_R_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionR_negz");
+  hists3D.h_R_prz_neg = ReadRadialMap(file_3D_map, "negz", radialComponent);
   hists3D.h_P_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionP_negz");
   hists3D.h_Z_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionZ_negz");
 
@@ -402,7 +413,7 @@ void draw1Dmap_atR(
   double selectR, float selectPhi,
   oneDHist& hists1D, int color,
   bool convert_RP_2_P, int style,
-  bool read_N)
+  bool read_N, TString radialComponent)
 {
   TFile* file_3D_map = new TFile(filename,"");
   if (!file_3D_map || file_3D_map->IsZombie()) {
@@ -412,11 +423,11 @@ void draw1Dmap_atR(
 
   threeDHist hists3D;
   if (read_N) hists3D.h_N_prz_pos = (TH3*) file_3D_map->Get("hentries_posz");
-  hists3D.h_R_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionR_posz");
+  hists3D.h_R_prz_pos = ReadRadialMap(file_3D_map, "posz", radialComponent);
   hists3D.h_P_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionP_posz");
   hists3D.h_Z_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionZ_posz");
   if (read_N) hists3D.h_N_prz_neg = (TH3*) file_3D_map->Get("hentries_negz");
-  hists3D.h_R_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionR_negz");
+  hists3D.h_R_prz_neg = ReadRadialMap(file_3D_map, "negz", radialComponent);
   hists3D.h_P_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionP_negz");
   hists3D.h_Z_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionZ_negz");
 
@@ -475,7 +486,7 @@ void draw1Dmap_atRZ(
   double selectR, double selectZ,
   oneDHist& hists1D, int color,
   bool convert_RP_2_P, int style,
-  bool read_N)
+  bool read_N, TString radialComponent)
 {
   TFile* file_3D_map = new TFile(filename,"");
   if (!file_3D_map || file_3D_map->IsZombie()) {
@@ -485,11 +496,11 @@ void draw1Dmap_atRZ(
 
   threeDHist hists3D;
   if (read_N) hists3D.h_N_prz_pos = (TH3*) file_3D_map->Get("hentries_posz");
-  hists3D.h_R_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionR_posz");
+  hists3D.h_R_prz_pos = ReadRadialMap(file_3D_map, "posz", radialComponent);
   hists3D.h_P_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionP_posz");
   hists3D.h_Z_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionZ_posz");
   if (read_N) hists3D.h_N_prz_neg = (TH3*) file_3D_map->Get("hentries_negz");
-  hists3D.h_R_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionR_negz");
+  hists3D.h_R_prz_neg = ReadRadialMap(file_3D_map, "negz", radialComponent);
   hists3D.h_P_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionP_negz");
   hists3D.h_Z_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionZ_negz");
 
@@ -548,7 +559,7 @@ void draw2Dmap_atP(
   double selectPhi,
   twoDHist& hists2D,
   bool convert_RP_2_P,
-  bool read_N)
+  bool read_N, TString radialComponent)
 {
   TFile* file_3D_map = new TFile(filename,"");
   if (!file_3D_map || file_3D_map->IsZombie()) {
@@ -558,11 +569,11 @@ void draw2Dmap_atP(
 
   threeDHist hists3D;
   if (read_N) hists3D.h_N_prz_pos = (TH3*) file_3D_map->Get("hentries_posz");
-  hists3D.h_R_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionR_posz");
+  hists3D.h_R_prz_pos = ReadRadialMap(file_3D_map, "posz", radialComponent);
   hists3D.h_P_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionP_posz");
   hists3D.h_Z_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionZ_posz");
   if (read_N) hists3D.h_N_prz_neg = (TH3*) file_3D_map->Get("hentries_negz");
-  hists3D.h_R_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionR_negz");
+  hists3D.h_R_prz_neg = ReadRadialMap(file_3D_map, "negz", radialComponent);
   hists3D.h_P_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionP_negz");
   hists3D.h_Z_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionZ_negz");
 
@@ -611,7 +622,7 @@ void draw2Dmap_atZ(
   double selectZ,
   twoDHist& hists2D,
   bool convert_RP_2_P,
-  bool read_N)
+  bool read_N, TString radialComponent)
 {
   TFile* file_3D_map = new TFile(filename,"");
   if (!file_3D_map || file_3D_map->IsZombie()) {
@@ -621,11 +632,11 @@ void draw2Dmap_atZ(
 
   threeDHist hists3D;
   if (read_N) hists3D.h_N_prz_pos = (TH3*) file_3D_map->Get("hentries_posz");
-  hists3D.h_R_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionR_posz");
+  hists3D.h_R_prz_pos = ReadRadialMap(file_3D_map, "posz", radialComponent);
   hists3D.h_P_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionP_posz");
   hists3D.h_Z_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionZ_posz");
   if (read_N) hists3D.h_N_prz_neg = (TH3*) file_3D_map->Get("hentries_negz");
-  hists3D.h_R_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionR_negz");
+  hists3D.h_R_prz_neg = ReadRadialMap(file_3D_map, "negz", radialComponent);
   hists3D.h_P_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionP_negz");
   hists3D.h_Z_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionZ_negz");
 
@@ -674,7 +685,7 @@ void draw2Dmap_atR(
   double selectR,
   twoDHist& hists2D,
   bool convert_RP_2_P,
-  bool read_N)
+  bool read_N, TString radialComponent)
 {
   TFile* file_3D_map = new TFile(filename,"");
   if (!file_3D_map || file_3D_map->IsZombie()) {
@@ -684,11 +695,11 @@ void draw2Dmap_atR(
 
   threeDHist hists3D;
   if (read_N) hists3D.h_N_prz_pos = (TH3*) file_3D_map->Get("hentries_posz");
-  hists3D.h_R_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionR_posz");
+  hists3D.h_R_prz_pos = ReadRadialMap(file_3D_map, "posz", radialComponent);
   hists3D.h_P_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionP_posz");
   hists3D.h_Z_prz_pos = (TH3*) file_3D_map->Get("hIntDistortionZ_posz");
   if (read_N) hists3D.h_N_prz_neg = (TH3*) file_3D_map->Get("hentries_negz");
-  hists3D.h_R_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionR_negz");
+  hists3D.h_R_prz_neg = ReadRadialMap(file_3D_map, "negz", radialComponent);
   hists3D.h_P_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionP_negz");
   hists3D.h_Z_prz_neg = (TH3*) file_3D_map->Get("hIntDistortionZ_negz");
 
